@@ -58,7 +58,8 @@ cmake --build build/RuinsOfEldren
 ./build/RuinsOfEldren/ruins_of_eldren
 ```
 
-Pressione `Esc` para fechar a janela.
+Use `W`, `A`, `S` e `D` para mover o cubo. Pressione `Esc` para fechar a
+janela.
 
 ## Convencoes de codigo
 

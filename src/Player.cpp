@@ -77,3 +77,7 @@ void Player::render() const {
 float Player::positionX() const { return positionX_; }
 
 float Player::positionZ() const { return positionZ_; }
+
+int Player::health() const { return health_; }
+
+int Player::maximumHealth() const { return kMaximumHealth; }

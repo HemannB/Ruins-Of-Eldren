@@ -120,6 +120,10 @@ void Scene::render(const int framebufferWidth,
   player_.render();
 }
 
+int Scene::playerHealth() const { return player_.health(); }
+
+int Scene::playerMaximumHealth() const { return player_.maximumHealth(); }
+
 void Scene::drawGround() {
   setColor(kGrassColor);
   glBegin(GL_QUADS);

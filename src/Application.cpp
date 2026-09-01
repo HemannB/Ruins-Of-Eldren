@@ -104,5 +104,7 @@ void Application::render() const {
 
   if (framebufferHeight > 0) {
     scene_.render(framebufferWidth, framebufferHeight);
+    hud_.render(framebufferWidth, framebufferHeight, scene_.playerHealth(),
+                scene_.playerMaximumHealth());
   }
 }

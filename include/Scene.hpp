@@ -7,6 +7,8 @@ class Scene final {
 public:
   void movePlayer(float directionX, float directionZ, float deltaTime);
   void render(int framebufferWidth, int framebufferHeight) const;
+  int playerHealth() const;
+  int playerMaximumHealth() const;
 
 private:
   static void drawGround();
