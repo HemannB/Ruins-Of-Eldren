@@ -1,0 +1,26 @@
+#ifndef RUINS_OF_ELDREN_APPLICATION_HPP
+#define RUINS_OF_ELDREN_APPLICATION_HPP
+
+struct GLFWwindow;
+
+class Application final {
+public:
+  Application() = default;
+  ~Application();
+
+  Application(const Application &) = delete;
+  Application &operator=(const Application &) = delete;
+
+  bool initialize();
+  void run();
+
+private:
+  void processInput() const;
+  void render() const;
+
+  GLFWwindow *window_ = nullptr;
+  bool glfwInitialized_ = false;
+};
+
+#endif
+

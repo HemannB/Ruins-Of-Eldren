@@ -48,6 +48,18 @@ etapa anterior estiver funcionando.
 - GLFW;
 - GLU.
 
+## Compilacao
+
+Na raiz do repositorio, execute:
+
+```bash
+cmake -S RuinsOfEldren -B build/RuinsOfEldren
+cmake --build build/RuinsOfEldren
+./build/RuinsOfEldren/ruins_of_eldren
+```
+
+Pressione `Esc` para fechar a janela.
+
 ## Convencoes de codigo
 
 - nomes de tipos em `PascalCase`;
