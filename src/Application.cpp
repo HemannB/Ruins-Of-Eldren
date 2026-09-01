@@ -72,5 +72,8 @@ void Application::render() const {
 
   glViewport(0, 0, framebufferWidth, framebufferHeight);
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-}
 
+  if (framebufferHeight > 0) {
+    scene_.render(framebufferWidth, framebufferHeight);
+  }
+}
