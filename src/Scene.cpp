@@ -93,6 +93,11 @@ void drawStoneBlock(const float x, const float y, const float z,
 }
 } // namespace
 
+void Scene::movePlayer(const float directionX, const float directionZ,
+                       const float deltaTime) {
+  player_.move(directionX, directionZ, deltaTime);
+}
+
 void Scene::render(const int framebufferWidth,
                    const int framebufferHeight) const {
   const double aspectRatio = static_cast<double>(framebufferWidth) /
@@ -104,12 +109,15 @@ void Scene::render(const int framebufferWidth,
 
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
-  gluLookAt(15.0, 14.0, 22.0, 0.0, 0.0, -24.0, 0.0, 1.0, 0.0);
+  gluLookAt(player_.positionX(), 7.0, player_.positionZ() + 11.0,
+            player_.positionX(), 0.0, player_.positionZ() - 5.0, 0.0, 1.0,
+            0.0);
 
   drawGround();
   drawPath();
   drawVillage();
   drawRuins();
+  player_.render();
 }
 
 void Scene::drawGround() {

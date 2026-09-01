@@ -17,7 +17,7 @@ public:
   void run();
 
 private:
-  void processInput() const;
+  void processInput(float deltaTime);
   void render() const;
 
   GLFWwindow *window_ = nullptr;

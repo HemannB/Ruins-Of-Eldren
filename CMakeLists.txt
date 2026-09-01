@@ -8,6 +8,7 @@ find_package(glfw3 REQUIRED)
 
 add_executable(ruins_of_eldren
     src/Application.cpp
+    src/Player.cpp
     src/Scene.cpp
     src/main.cpp
 )

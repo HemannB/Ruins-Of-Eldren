@@ -50,8 +50,19 @@ bool Application::initialize() {
 }
 
 void Application::run() {
+  double previousTime = glfwGetTime();
+
   while (glfwWindowShouldClose(window_) == GLFW_FALSE) {
-    processInput();
+    const double currentTime = glfwGetTime();
+    float deltaTime = static_cast<float>(currentTime - previousTime);
+    previousTime = currentTime;
+
+    constexpr float kMaximumDeltaTime = 0.05F;
+    if (deltaTime > kMaximumDeltaTime) {
+      deltaTime = kMaximumDeltaTime;
+    }
+
+    processInput(deltaTime);
     render();
 
     glfwSwapBuffers(window_);
@@ -59,10 +70,28 @@ void Application::run() {
   }
 }
 
-void Application::processInput() const {
+void Application::processInput(const float deltaTime) {
   if (glfwGetKey(window_, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
     glfwSetWindowShouldClose(window_, GLFW_TRUE);
   }
+
+  float directionX = 0.0F;
+  float directionZ = 0.0F;
+
+  if (glfwGetKey(window_, GLFW_KEY_W) == GLFW_PRESS) {
+    directionZ -= 1.0F;
+  }
+  if (glfwGetKey(window_, GLFW_KEY_S) == GLFW_PRESS) {
+    directionZ += 1.0F;
+  }
+  if (glfwGetKey(window_, GLFW_KEY_A) == GLFW_PRESS) {
+    directionX -= 1.0F;
+  }
+  if (glfwGetKey(window_, GLFW_KEY_D) == GLFW_PRESS) {
+    directionX += 1.0F;
+  }
+
+  scene_.movePlayer(directionX, directionZ, deltaTime);
 }
 
 void Application::render() const {
