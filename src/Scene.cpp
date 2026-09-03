@@ -3,6 +3,16 @@
 #include <GL/glew.h>
 #include <GL/glu.h>
 
+#include <iostream>
+#include <string>
+
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
+
+#ifndef RUINS_ASSET_DIRECTORY
+#define RUINS_ASSET_DIRECTORY "assets"
+#endif
+
 namespace {
 struct Color {
   GLubyte red;
@@ -10,11 +20,42 @@ struct Color {
   GLubyte blue;
 };
 
-constexpr Color kGrassColor{54, 82, 48};
-constexpr Color kPathColor{103, 91, 72};
-constexpr Color kWoodColor{104, 66, 46};
-constexpr Color kRoofColor{73, 48, 45};
 constexpr Color kStoneColor{100, 105, 111};
+
+bool loadTexture(unsigned int &texture, const std::string &filePath) {
+  int width = 0;
+  int height = 0;
+  int channels = 0;
+
+  stbi_set_flip_vertically_on_load(1);
+  stbi_uc *data = stbi_load(filePath.c_str(), &width, &height, &channels, 0);
+  if (data == nullptr) {
+    std::cerr << "Falha ao carregar a textura: " << filePath << '\n';
+    return false;
+  }
+
+  if (channels != 3 && channels != 4) {
+    std::cerr << "Formato de textura nao suportado: " << filePath << '\n';
+    stbi_image_free(data);
+    return false;
+  }
+
+  const GLenum format = channels == 4 ? GL_RGBA : GL_RGB;
+
+  glGenTextures(1, &texture);
+  glBindTexture(GL_TEXTURE_2D, texture);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+  glTexImage2D(GL_TEXTURE_2D, 0, static_cast<GLint>(format), width, height, 0,
+               format, GL_UNSIGNED_BYTE, data);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+  glBindTexture(GL_TEXTURE_2D, 0);
+  stbi_image_free(data);
+  return true;
+}
 
 void setColor(const Color color, const float brightness = 1.0F) {
   glColor3ub(static_cast<GLubyte>(color.red * brightness),
@@ -69,19 +110,6 @@ void drawBox(const float width, const float height, const float depth,
   glEnd();
 }
 
-void drawHouse(const float x, const float z) {
-  glPushMatrix();
-  {
-    glTranslatef(x, 0.5F, z);
-    drawBox(4.5F, 3.0F, 4.0F, kWoodColor);
-
-    glTranslatef(0.0F, 2.25F, 0.0F);
-    glRotatef(45.0F, 0.0F, 0.0F, 1.0F);
-    drawBox(3.4F, 3.4F, 4.4F, kRoofColor);
-  }
-  glPopMatrix();
-}
-
 void drawStoneBlock(const float x, const float y, const float z,
                     const float width, const float height, const float depth) {
   glPushMatrix();
@@ -92,6 +120,31 @@ void drawStoneBlock(const float x, const float y, const float z,
   glPopMatrix();
 }
 } // namespace
+
+bool Scene::initialize() {
+  const std::string textureDirectory =
+      std::string{RUINS_ASSET_DIRECTORY} + "/textures/";
+
+  if (!loadTexture(grassTexture_, textureDirectory + "grass.png") ||
+      !loadTexture(groundTexture_, textureDirectory + "ground.png")) {
+    shutdown();
+    return false;
+  }
+
+  return true;
+}
+
+void Scene::shutdown() {
+  if (grassTexture_ != 0) {
+    glDeleteTextures(1, &grassTexture_);
+    grassTexture_ = 0;
+  }
+
+  if (groundTexture_ != 0) {
+    glDeleteTextures(1, &groundTexture_);
+    groundTexture_ = 0;
+  }
+}
 
 void Scene::movePlayer(const float directionX, const float directionZ,
                        const float deltaTime) {
@@ -123,28 +176,48 @@ int Scene::playerHealth() const { return player_.health(); }
 
 int Scene::playerMaximumHealth() const { return player_.maximumHealth(); }
 
-void Scene::drawGround() {
-  setColor(kGrassColor);
+void Scene::drawGround() const {
+  glColor3ub(255, 255, 255);
+  glEnable(GL_TEXTURE_2D);
+  glBindTexture(GL_TEXTURE_2D, grassTexture_);
+
   glBegin(GL_QUADS);
   {
+    glTexCoord2f(0.0F, 0.0F);
     glVertex3f(-22.0F, -1.0F, 14.0F);
+    glTexCoord2f(11.0F, 0.0F);
     glVertex3f(22.0F, -1.0F, 14.0F);
+    glTexCoord2f(11.0F, 21.0F);
     glVertex3f(22.0F, -1.0F, -70.0F);
+    glTexCoord2f(0.0F, 21.0F);
     glVertex3f(-22.0F, -1.0F, -70.0F);
   }
   glEnd();
+
+  glBindTexture(GL_TEXTURE_2D, 0);
+  glDisable(GL_TEXTURE_2D);
 }
 
-void Scene::drawPath() {
-  setColor(kPathColor);
+void Scene::drawPath() const {
+  glColor3ub(255, 255, 255);
+  glEnable(GL_TEXTURE_2D);
+  glBindTexture(GL_TEXTURE_2D, groundTexture_);
+
   glBegin(GL_QUADS);
   {
+    glTexCoord2f(0.0F, 0.0F);
     glVertex3f(-2.5F, -0.98F, 14.0F);
+    glTexCoord2f(2.0F, 0.0F);
     glVertex3f(2.5F, -0.98F, 14.0F);
+    glTexCoord2f(2.0F, 17.0F);
     glVertex3f(3.5F, -0.98F, -54.0F);
+    glTexCoord2f(0.0F, 17.0F);
     glVertex3f(-3.5F, -0.98F, -54.0F);
   }
   glEnd();
+
+  glBindTexture(GL_TEXTURE_2D, 0);
+  glDisable(GL_TEXTURE_2D);
 }
 
 void Scene::drawVillage() {

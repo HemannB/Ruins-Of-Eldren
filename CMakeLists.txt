@@ -21,6 +21,10 @@ target_compile_options(ruins_of_eldren PRIVATE
     -Wpedantic
 )
 target_include_directories(ruins_of_eldren PRIVATE include)
+target_include_directories(ruins_of_eldren SYSTEM PRIVATE third_party)
+target_compile_definitions(ruins_of_eldren PRIVATE
+    RUINS_ASSET_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/assets"
+)
 target_link_libraries(ruins_of_eldren PRIVATE
     OpenGL::GL
     OpenGL::GLU

@@ -13,6 +13,8 @@ constexpr char kWindowTitle[] = "Ruins of Eldren";
 
 Application::~Application() {
   if (window_ != nullptr) {
+    glfwMakeContextCurrent(window_);
+    scene_.shutdown();
     glfwDestroyWindow(window_);
   }
 
@@ -46,6 +48,11 @@ bool Application::initialize() {
 
   glEnable(GL_DEPTH_TEST);
   glClearColor(0.04F, 0.05F, 0.08F, 1.0F);
+
+  if (!scene_.initialize()) {
+    return false;
+  }
+
   return true;
 }
 

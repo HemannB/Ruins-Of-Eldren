@@ -61,6 +61,9 @@ cmake --build build/RuinsOfEldren
 Use `W`, `A`, `S` e `D` para mover o cubo. Pressione `Esc` para fechar a
 janela.
 
+As texturas de grama e terra ficam em `assets/textures` e sao repetidas sobre
+o terreno para evitar esticar uma unica imagem por todo o mapa.
+
 ## Convencoes de codigo
 
 - nomes de tipos em `PascalCase`;
