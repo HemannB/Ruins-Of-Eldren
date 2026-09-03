@@ -110,8 +110,7 @@ void Scene::render(const int framebufferWidth,
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
   gluLookAt(player_.positionX(), 7.0, player_.positionZ() + 11.0,
-            player_.positionX(), 0.0, player_.positionZ() - 5.0, 0.0, 1.0,
-            0.0);
+            player_.positionX(), 0.0, player_.positionZ() - 5.0, 0.0, 1.0, 0.0);
 
   drawGround();
   drawPath();
@@ -149,19 +148,19 @@ void Scene::drawPath() {
 }
 
 void Scene::drawVillage() {
-  drawHouse(-6.0F, 2.0F);
-  drawHouse(6.0F, -3.0F);
-  drawHouse(-7.5F, -9.0F);
+  //   drawHouse(-6.0F, 2.0F);
+  //   drawHouse(6.0F, -3.0F);
+  //   drawHouse(-7.5F, -9.0F);
 
   drawStoneBlock(0.0F, -0.2F, 4.0F, 1.6F, 1.6F, 1.6F);
 }
 
 void Scene::drawRuins() {
-  drawStoneBlock(-6.0F, 2.0F, -52.0F, 3.5F, 6.0F, 3.5F);
-  drawStoneBlock(6.0F, 2.0F, -52.0F, 3.5F, 6.0F, 3.5F);
-  drawStoneBlock(0.0F, 0.5F, -59.0F, 16.0F, 3.0F, 2.0F);
+  //   drawStoneBlock(-6.0F, 2.0F, -52.0F, 3.5F, 6.0F, 3.5F);
+  //   drawStoneBlock(6.0F, 2.0F, -52.0F, 3.5F, 6.0F, 3.5F);
+  //   drawStoneBlock(0.0F, 0.5F, -59.0F, 16.0F, 3.0F, 2.0F);
 
-  drawStoneBlock(-2.5F, 2.5F, -55.0F, 1.3F, 7.0F, 1.3F);
-  drawStoneBlock(2.5F, 2.5F, -55.0F, 1.3F, 7.0F, 1.3F);
-  drawStoneBlock(0.0F, 5.5F, -55.0F, 6.3F, 1.2F, 1.3F);
+  //   drawStoneBlock(-2.5F, 2.5F, -55.0F, 1.3F, 7.0F, 1.3F);
+  //   drawStoneBlock(2.5F, 2.5F, -55.0F, 1.3F, 7.0F, 1.3F);
+  //   drawStoneBlock(0.0F, 5.5F, -55.0F, 6.3F, 1.2F, 1.3F);
 }
