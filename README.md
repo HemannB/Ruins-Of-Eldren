@@ -64,6 +64,9 @@ janela.
 As texturas de grama e terra ficam em `assets/textures` e sao repetidas sobre
 o terreno para evitar esticar uma unica imagem por todo o mapa.
 
+As arvores usam billboards: cada arvore e um plano com transparencia que gira
+no eixo vertical para permanecer voltado para a camera.
+
 ## Convencoes de codigo
 
 - nomes de tipos em `PascalCase`;

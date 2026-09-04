@@ -3,6 +3,8 @@
 #include <GL/glew.h>
 #include <GL/glu.h>
 
+#include <array>
+#include <cmath>
 #include <iostream>
 #include <string>
 
@@ -21,8 +23,32 @@ struct Color {
 };
 
 constexpr Color kStoneColor{100, 105, 111};
+constexpr float kRadiansToDegrees = 180.0F / 3.14159265F;
 
-bool loadTexture(unsigned int &texture, const std::string &filePath) {
+struct Tree {
+  float positionX;
+  float positionZ;
+  float width;
+  float height;
+};
+
+constexpr std::array<Tree, 12> kTrees{{
+    {-11.0F, 7.0F, 4.0F, 6.0F},
+    {10.0F, 5.0F, 4.5F, 6.75F},
+    {-15.0F, -5.0F, 4.5F, 6.75F},
+    {14.0F, -9.0F, 4.0F, 6.0F},
+    {-11.0F, -18.0F, 5.0F, 7.5F},
+    {12.0F, -22.0F, 4.5F, 6.75F},
+    {-16.0F, -31.0F, 4.0F, 6.0F},
+    {16.0F, -34.0F, 5.0F, 7.5F},
+    {-10.0F, -43.0F, 4.5F, 6.75F},
+    {11.0F, -46.0F, 4.0F, 6.0F},
+    {-15.0F, -58.0F, 5.0F, 7.5F},
+    {15.0F, -61.0F, 4.5F, 6.75F},
+}};
+
+bool loadTexture(unsigned int &texture, const std::string &filePath,
+                 const bool repeat = true) {
   int width = 0;
   int height = 0;
   int channels = 0;
@@ -47,8 +73,9 @@ bool loadTexture(unsigned int &texture, const std::string &filePath) {
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
   glTexImage2D(GL_TEXTURE_2D, 0, static_cast<GLint>(format), width, height, 0,
                format, GL_UNSIGNED_BYTE, data);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+  const GLint wrapMode = repeat ? GL_REPEAT : GL_CLAMP_TO_EDGE;
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrapMode);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrapMode);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
@@ -126,7 +153,8 @@ bool Scene::initialize() {
       std::string{RUINS_ASSET_DIRECTORY} + "/textures/";
 
   if (!loadTexture(grassTexture_, textureDirectory + "grass.png") ||
-      !loadTexture(groundTexture_, textureDirectory + "ground.png")) {
+      !loadTexture(groundTexture_, textureDirectory + "ground.png") ||
+      !loadTexture(treeTexture_, textureDirectory + "tree.png", false)) {
     shutdown();
     return false;
   }
@@ -143,6 +171,11 @@ void Scene::shutdown() {
   if (groundTexture_ != 0) {
     glDeleteTextures(1, &groundTexture_);
     groundTexture_ = 0;
+  }
+
+  if (treeTexture_ != 0) {
+    glDeleteTextures(1, &treeTexture_);
+    treeTexture_ = 0;
   }
 }
 
@@ -162,7 +195,9 @@ void Scene::render(const int framebufferWidth,
 
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
-  gluLookAt(player_.positionX(), 7.0, player_.positionZ() + 11.0,
+  const float cameraX = player_.positionX();
+  const float cameraZ = player_.positionZ() + 11.0F;
+  gluLookAt(cameraX, 7.0, cameraZ,
             player_.positionX(), 0.0, player_.positionZ() - 5.0, 0.0, 1.0, 0.0);
 
   drawGround();
@@ -170,6 +205,7 @@ void Scene::render(const int framebufferWidth,
   drawVillage();
   drawRuins();
   player_.render();
+  drawTrees(cameraX, cameraZ);
 }
 
 int Scene::playerHealth() const { return player_.health(); }
@@ -217,6 +253,49 @@ void Scene::drawPath() const {
   glEnd();
 
   glBindTexture(GL_TEXTURE_2D, 0);
+  glDisable(GL_TEXTURE_2D);
+}
+
+void Scene::drawTrees(const float cameraX, const float cameraZ) const {
+  glColor3ub(255, 255, 255);
+  glEnable(GL_TEXTURE_2D);
+  glEnable(GL_BLEND);
+  glEnable(GL_ALPHA_TEST);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+  glAlphaFunc(GL_GREATER, 0.1F);
+  glBindTexture(GL_TEXTURE_2D, treeTexture_);
+
+  for (const Tree &tree : kTrees) {
+    const float directionX = cameraX - tree.positionX;
+    const float directionZ = cameraZ - tree.positionZ;
+    const float rotationY =
+        std::atan2(directionX, directionZ) * kRadiansToDegrees;
+    const float halfWidth = tree.width / 2.0F;
+
+    glPushMatrix();
+    {
+      glTranslatef(tree.positionX, -1.0F, tree.positionZ);
+      glRotatef(rotationY, 0.0F, 1.0F, 0.0F);
+
+      glBegin(GL_QUADS);
+      {
+        glTexCoord2f(0.0F, 0.0F);
+        glVertex3f(-halfWidth, 0.0F, 0.0F);
+        glTexCoord2f(1.0F, 0.0F);
+        glVertex3f(halfWidth, 0.0F, 0.0F);
+        glTexCoord2f(1.0F, 1.0F);
+        glVertex3f(halfWidth, tree.height, 0.0F);
+        glTexCoord2f(0.0F, 1.0F);
+        glVertex3f(-halfWidth, tree.height, 0.0F);
+      }
+      glEnd();
+    }
+    glPopMatrix();
+  }
+
+  glBindTexture(GL_TEXTURE_2D, 0);
+  glDisable(GL_ALPHA_TEST);
+  glDisable(GL_BLEND);
   glDisable(GL_TEXTURE_2D);
 }
 
