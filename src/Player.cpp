@@ -1,83 +1,27 @@
 #include "Player.hpp"
-
-#include <GL/glew.h>
-
+#include "Config.hpp"
 #include <algorithm>
-
-namespace {
-constexpr float kMovementSpeed = 8.0F;
-constexpr float kDiagonalMovementScale = 0.7071F;
-constexpr float kMinimumX = -20.0F;
-constexpr float kMaximumX = 20.0F;
-constexpr float kMinimumZ = -68.0F;
-constexpr float kMaximumZ = 12.0F;
-} // namespace
-
-void Player::move(float directionX, float directionZ, const float deltaTime) {
-  if (directionX != 0.0F && directionZ != 0.0F) {
-    directionX *= kDiagonalMovementScale;
-    directionZ *= kDiagonalMovementScale;
-  }
-
-  positionX_ += directionX * kMovementSpeed * deltaTime;
-  positionZ_ += directionZ * kMovementSpeed * deltaTime;
-
-  positionX_ = std::clamp(positionX_, kMinimumX, kMaximumX);
-  positionZ_ = std::clamp(positionZ_, kMinimumZ, kMaximumZ);
+void Player::move(float directionX,float directionZ,float deltaTime) {
+  x_ += directionX * Config::kMovementSpeed * deltaTime;
+  z_ += directionZ * Config::kMovementSpeed * deltaTime;
 }
-
-void Player::render() const {
-  glPushMatrix();
-  {
-    glTranslatef(positionX_, 0.0F, positionZ_);
-
-    glBegin(GL_QUADS);
-    {
-      glColor3ub(74, 112, 168);
-      glVertex3f(-1.0F, -1.0F, 1.0F);
-      glVertex3f(1.0F, -1.0F, 1.0F);
-      glVertex3f(1.0F, 1.0F, 1.0F);
-      glVertex3f(-1.0F, 1.0F, 1.0F);
-
-      glColor3ub(43, 66, 102);
-      glVertex3f(1.0F, -1.0F, -1.0F);
-      glVertex3f(-1.0F, -1.0F, -1.0F);
-      glVertex3f(-1.0F, 1.0F, -1.0F);
-      glVertex3f(1.0F, 1.0F, -1.0F);
-
-      glColor3ub(57, 87, 132);
-      glVertex3f(-1.0F, -1.0F, -1.0F);
-      glVertex3f(-1.0F, -1.0F, 1.0F);
-      glVertex3f(-1.0F, 1.0F, 1.0F);
-      glVertex3f(-1.0F, 1.0F, -1.0F);
-
-      glColor3ub(88, 132, 194);
-      glVertex3f(1.0F, -1.0F, 1.0F);
-      glVertex3f(1.0F, -1.0F, -1.0F);
-      glVertex3f(1.0F, 1.0F, -1.0F);
-      glVertex3f(1.0F, 1.0F, 1.0F);
-
-      glColor3ub(108, 151, 211);
-      glVertex3f(-1.0F, 1.0F, 1.0F);
-      glVertex3f(1.0F, 1.0F, 1.0F);
-      glVertex3f(1.0F, 1.0F, -1.0F);
-      glVertex3f(-1.0F, 1.0F, -1.0F);
-
-      glColor3ub(34, 52, 80);
-      glVertex3f(-1.0F, -1.0F, -1.0F);
-      glVertex3f(1.0F, -1.0F, -1.0F);
-      glVertex3f(1.0F, -1.0F, 1.0F);
-      glVertex3f(-1.0F, -1.0F, 1.0F);
-    }
-    glEnd();
-  }
-  glPopMatrix();
+void Player::setPosition(float x, float z) {
+  x_ = x;
+  z_ = z;
 }
-
-float Player::positionX() const { return positionX_; }
-
-float Player::positionZ() const { return positionZ_; }
-
-int Player::health() const { return health_; }
-
-int Player::maximumHealth() const { return kMaximumHealth; }
+void Player::reset() {x_=0;z_=8;health_=100;stamina_=100;}
+void Player::takeDamage(int amount) {health_=std::max(0,health_-amount);}
+bool Player::spendStamina(float cost) {
+  if (stamina_ < cost || health_<=0) return false;
+  stamina_-=cost; return true;
+}
+void Player::recoverStamina(float dt,bool running) {
+  if (running && stamina_>0) stamina_=std::max(0.0F,stamina_-16.0F*dt);
+  else stamina_=std::min(100.0F,stamina_+18.0F*dt);
+}
+float Player::positionX() const {return x_;}
+float Player::positionZ() const {return z_;}
+int Player::health() const {return health_;}
+int Player::maximumHealth() const {return 100;}
+float Player::stamina() const {return stamina_;}
+float Player::maximumStamina() const {return 100.0F;}

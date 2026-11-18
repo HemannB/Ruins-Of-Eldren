@@ -1,0 +1,3 @@
+# Local builds and packaged copies.
+/build*/
+/*.zip

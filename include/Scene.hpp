@@ -1,29 +1,37 @@
-#ifndef RUINS_OF_ELDREN_SCENE_HPP
-#define RUINS_OF_ELDREN_SCENE_HPP
-
+#pragma once
+#include "Actors.hpp"
+#include "Atmosphere.hpp"
+#include "Camera.hpp"
+#include "Gameplay.hpp"
 #include "Player.hpp"
+#include "Sky.hpp"
+#include "Weapon.hpp"
+#include "World.hpp"
 
 class Scene final {
 public:
   bool initialize();
   void shutdown();
-
-  void movePlayer(float directionX, float directionZ, float deltaTime);
-  void render(int framebufferWidth, int framebufferHeight) const;
-  int playerHealth() const;
-  int playerMaximumHealth() const;
-
+  void reset();
+  void movePlayer(float dx,float dz,float dt,bool sprint=false);
+  void rotateCamera(float dx,float dy);
+  void startAttack();
+  void equipSlot(int slot);
+  void interact();
+  void update(float dt);
+  void render(int width,int height) const;
+  const Player& player() const {return player_;}
+  const GamePlay& gameplay() const {return gameplay_;}
+  bool swordEquipped() const {return weapon_.swordEquipped();}
 private:
-  void drawGround() const;
-  static void drawVillage();
-  void drawPath() const;
-  static void drawRuins();
-  void drawTrees(float cameraX, float cameraZ) const;
-
+  void drawEnemyHealthBars(int width,int height) const;
   Player player_;
-  unsigned int grassTexture_ = 0;
-  unsigned int groundTexture_ = 0;
-  unsigned int treeTexture_ = 0;
+  Camera camera_;
+  World world_;
+  Atmosphere atmosphere_;
+  Sky sky_;
+  Actors actors_;
+  GamePlay gameplay_;
+  Weapon weapon_;
+  bool sprinting_=false;
 };
-
-#endif

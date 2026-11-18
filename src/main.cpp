@@ -12,4 +12,3 @@ int main() {
   application.run();
   return EXIT_SUCCESS;
 }
-

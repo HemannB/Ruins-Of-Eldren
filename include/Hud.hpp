@@ -1,11 +1,9 @@
-#ifndef RUINS_OF_ELDREN_HUD_HPP
-#define RUINS_OF_ELDREN_HUD_HPP
+#pragma once
+#include "Player.hpp"
+#include "Gameplay.hpp"
 
 class Hud final {
 public:
-  void render(int framebufferWidth, int framebufferHeight, int health,
-              int maximumHealth) const;
+  void render(int width, int height, const Player &player,
+              const GamePlay &gameplay, bool swordEquipped) const;
 };
-
-#endif
-
