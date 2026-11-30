@@ -16,7 +16,7 @@ bool Actors::initialize() {
     npcIdle_.load(root+"npc_idle.png") &&
     npcWave_.load(root+"npc_wave.png") &&
     npcDrop_.load(root+"npc_drop.png") &&
-    box_.load(root+"box.png",1,1) &&
+    box_.load(root+"box.png",1,1,true) &&
     castle_.load(root+"castle.png",1,1) &&
     bossIdle_.load(root+"boss_idle.png") &&
     bossMove_.load(root+"boss_move.png") &&
@@ -72,7 +72,8 @@ void Actors::render(float cx,float cz,const GamePlay& gameplay) const {
     else if (n.state==NpcState::Drop) a=&npcDrop_;
     items.push_back({n.x,n.z,1.7F,2.35F,a,n.animation.frame});
   }
-  if (n.boxPresent && !n.boxCollected) items.push_back({n.x,n.z,.8F,.75F,&box_,0});
+  if (n.boxPresent && !n.boxCollected)
+    items.push_back({n.x,n.z,Config::kBoxWidth,Config::kBoxHeight,&box_,0});
 
   items.push_back({Config::kCastleX, Config::kCastleZ, Config::kCastleWidth,
                    Config::kCastleHeight, &castle_, 0, Config::kCastleY, false});
@@ -82,10 +83,11 @@ void Actors::render(float cx,float cz,const GamePlay& gameplay) const {
   });
   glPushAttrib(GL_ENABLE_BIT|GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT|GL_CURRENT_BIT|
                GL_TEXTURE_BIT|GL_TRANSFORM_BIT);
+  glDisable(GL_LIGHTING);
   glEnable(GL_TEXTURE_2D);glEnable(GL_BLEND);glEnable(GL_ALPHA_TEST);
   glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
   glAlphaFunc(GL_GREATER,0.06F);
-  glDepthMask(GL_FALSE);glColor4f(1,1,1,1);
+  glDepthMask(GL_FALSE);glColor4fv(Config::kSpriteTint);
   for (const Item &i : items) {
     if (i.faceCamera) {
       drawBillboard(i.x, i.z, i.width, i.height, cx, cz, *i.atlas, i.frame, i.y);

@@ -123,7 +123,8 @@ void World::drawPath(float cameraZ) const {
 }
 
 void World::drawTrees(const float cameraX, const float cameraZ) const {
-  glColor3ub(255, 255, 255);
+  glDisable(GL_LIGHTING);
+  glColor4fv(Config::kTreeTint);
   glEnable(GL_TEXTURE_2D);
   glEnable(GL_BLEND);
   glEnable(GL_ALPHA_TEST);

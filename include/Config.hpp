@@ -21,9 +21,15 @@ constexpr float kTerrainRadius = 256.0F;
 constexpr float kForestTileSize = 80.0F;
 constexpr float kFogDensity = 0.0095F;
 constexpr float kFogColor[] = {0.13F, 0.18F, 0.26F, 1.0F};
-constexpr float kMoonAmbient[] = {0.38F, 0.44F, 0.58F, 1.0F};
-constexpr float kMoonDiffuse[] = {0.65F, 0.72F, 0.90F, 1.0F};
+constexpr float kMoonAmbient[] = {0.24F, 0.28F, 0.36F, 1.0F};
+constexpr float kMoonDiffuse[] = {0.36F, 0.42F, 0.56F, 1.0F};
 constexpr float kMoonDirection[] = {-0.20F, 0.65F, -0.70F, 0.0F};
+// Sprites ja tem sombras pintadas; a cor nao depende da normal do billboard.
+constexpr float kSpriteTint[] = {0.82F, 0.87F, 0.98F, 1.0F};
+constexpr float kTreeTint[] = {0.60F, 0.67F, 0.82F, 1.0F};
+constexpr float kBoxWidth = 1.2F;
+constexpr float kBoxHeight = 0.64F;
+constexpr float kBoxCollisionHalfDepth = 0.4F;
 constexpr int kFogParticleCount = 160;
 constexpr float kFogParticleRange = 38.0F;
 constexpr float kFogParticleOpacity = 0.07F;

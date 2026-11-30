@@ -58,8 +58,13 @@ int main() {
   assert(!obstacles.collides(obstacles.npc.x, obstacles.npc.z));
   obstacles.npc.boxPresent = true;
   assert(obstacles.collides(obstacles.npc.x, obstacles.npc.z));
+  const float boxEdge = obstacles.npc.x + Config::kBoxWidth * 0.5F;
+  assert(obstacles.collides(boxEdge, obstacles.npc.z));
+  assert(!obstacles.collides(boxEdge + 0.01F, obstacles.npc.z));
+  assert(obstacles.canPickBox(boxEdge + 0.1F, obstacles.npc.z));
   assert(obstacles.interact(obstacles.npc.x, obstacles.npc.z));
   assert(!obstacles.collides(obstacles.npc.x, obstacles.npc.z));
+  assert(!obstacles.collides(boxEdge, obstacles.npc.z));
   assert(obstacles.hasSword);
   assert(obstacles.collides(Config::kCastleX, Config::kCastleZ));
   assert(obstacles.collides(Config::kCastleX + Config::kCastleWidth * 0.5F,

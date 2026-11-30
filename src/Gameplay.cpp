@@ -171,7 +171,7 @@ bool GamePlay::collides(float x, float z) const {
   if (npc.state != NpcState::Gone && inside(npc.x, npc.z, 0.55F, 0.55F))
     return true;
   if (npc.boxPresent && !npc.boxCollected &&
-      inside(npc.x, npc.z, 0.4F, 0.4F))
+      inside(npc.x, npc.z, Config::kBoxWidth * 0.5F, Config::kBoxCollisionHalfDepth))
     return true;
   return inside(Config::kCastleX, Config::kCastleZ,
                 Config::kCastleWidth * 0.5F, Config::kCastleCollisionHalfDepth);
