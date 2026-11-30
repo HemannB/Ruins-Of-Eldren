@@ -1,22 +1,134 @@
-# Ruins of Eldren: RPG de sprites em OpenGL Legacy
+# Ruins of Eldren
 
-Projeto original **Ruins of Eldren** adaptado para um pequeno RPG em primeira pessoa, em C++17. A trilha, as arvores, o ceu e a camera foram mantidos. O esqueleto GLB, o antigo sistema de espada e o HUD antigo foram removidos. Os personagens agora sao billboards animados.
+**Ruins of Eldren** é uma demo de RPG em primeira pessoa desenvolvida na
+disciplina de **Computação Gráfica**, utilizando C++17 e OpenGL. O projeto
+aplica os conceitos básicos aprendidos em aula à construção de um jogo
+inspirado em **The Elder Scrolls: Arena**.
 
-## Instalar e executar no Linux Mint
+A proposta combina um cenário tridimensional com personagens e armas em
+sprites, exploração de uma floresta noturna e combate corpo a corpo. A
+renderização utiliza o pipeline fixo do OpenGL, permitindo trabalhar
+diretamente com primitivas, transformações, projeções, texturas e iluminação.
+
+## Estado atual
+
+A versão atual é uma **demo jogável**: o jogador começa com os punhos,
+encontra um NPC que entrega uma caixa com uma espada e segue pela trilha
+até o chefe diante do castelo.
+
+- Movimentação em primeira pessoa com teclado e mouse, corrida e stamina.
+- Combate com socos alternados e espada, com dano sincronizado à animação.
+- Três goblins com estados de espera, perseguição, ataque e morte.
+- NPC animado, interação com a caixa e seleção de equipamento.
+- Colisões do jogador com árvores, personagens, caixa e castelo.
+- Floresta que se repete ao redor do jogador, céu noturno, lua, estrelas,
+  nuvens, iluminação, névoa e partículas.
+- Interface com barras de vida e stamina, vida dos inimigos e inventário
+  textual: punhos no espaço 1, espada no espaço 2 e espaço 3 reservado.
+- Chefe com 280 pontos de vida protegendo a chegada ao castelo.
+
+Ao derrotar o chefe, a partida é encerrada em uma tela preta com **DEMO**.
+Pressione `R` para reiniciar ou `Esc` para sair. O castelo compõe o cenário;
+seu interior ainda não faz parte da demo.
+
+## Conceitos de Computação Gráfica aplicados
+
+| Conceito | Aplicação no jogo |
+|---|---|
+| Primitivas geométricas | Construção do chão, da trilha, dos planos dos sprites e dos elementos da interface |
+| Transformações geométricas | Translação, rotação e posicionamento dos elementos no mundo |
+| Projeção em perspectiva | Visualização do cenário tridimensional pela câmera em primeira pessoa |
+| Câmera e coordenadas | Controle da direção do olhar e do movimento com teclado e mouse |
+| Mapeamento de texturas | Aplicação de imagens ao terreno, às árvores, ao céu e aos personagens |
+| Billboards e animação | Personagens em planos voltados para a câmera e animações por quadros de spritesheets |
+| Profundidade e transparência | Uso do buffer de profundidade, teste de alfa e mistura de cores para compor a cena |
+| Iluminação e atmosfera | Luz direcional da lua, iluminação ambiente, névoa por distância e partículas |
+| Projeção ortográfica | Desenho das armas e da interface 2D sobre o cenário 3D |
+
+Além da renderização, o projeto utiliza cálculos de distância e direção,
+testes de colisão no plano X/Z e máquinas de estados para as interações e o
+comportamento dos personagens.
+
+## Tecnologias
+
+- **C++17** para a lógica e a organização do jogo.
+- **OpenGL Legacy** para a renderização com pipeline fixo.
+- **GLFW**, **GLEW** e **GLU** para janela, entrada, acesso às funções do
+  OpenGL e configuração da câmera e das projeções.
+- **stb_image** para carregar as imagens dos assets.
+- **CMake** e **CTest** para compilar o projeto e executar os testes.
+
+## Como executar
+
+### Dependências no Linux Mint / Ubuntu
 
 ```bash
 sudo apt update
 sudo apt install -y build-essential cmake pkg-config \
     libgl1-mesa-dev libglu1-mesa-dev libglew-dev libglfw3-dev
+```
 
+### Compilar e jogar
+
+Na raiz do repositório, execute:
+
+```bash
+./run.sh
+```
+
+O script compila o jogo em modo Release e inicia a aplicação. Também é
+possível compilar e executar manualmente:
+
+```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j$(nproc)
+cmake --build build --parallel
 ./build/ruins_of_eldren
 ```
 
-Use esses comandos na raiz deste repositório. Também é possível compilar e
-jogar com `./run.sh`, inclusive a partir de outro diretório.
-Para executar os testes com as assertions habilitadas, use um build Debug:
+## Controles
+
+| Entrada | Ação |
+|---|---|
+| `W`, `A`, `S`, `D` | Caminhar |
+| Mouse | Olhar ao redor |
+| `Shift esquerdo` + movimento | Correr, consumindo stamina |
+| Botão esquerdo do mouse | Socar ou atacar com a espada |
+| `E`, perto da caixa | Abrir a caixa do NPC e receber a espada |
+| `1` | Equipar os punhos |
+| `2` | Equipar a espada, depois de obtê-la |
+| `R` | Reiniciar a demo |
+| `Esc` | Sair |
+
+Os ataques também consomem stamina. Para obter a espada, aproxime-se do NPC,
+aguarde a entrega da caixa e pressione `E` perto dela. Depois, use `2` para
+equipar a arma.
+
+## Organização do projeto
+
+| Caminho | Responsabilidade |
+|---|---|
+| [`src/Application.cpp`](src/Application.cpp) | Janela, entrada e ciclo principal do jogo |
+| [`src/Scene.cpp`](src/Scene.cpp) | Integração dos sistemas e renderização da cena |
+| [`src/Camera.cpp`](src/Camera.cpp) e [`src/Player.cpp`](src/Player.cpp) | Câmera, movimentação, vida e stamina |
+| [`src/Gameplay.cpp`](src/Gameplay.cpp) | Inimigos, NPC, dano, colisões, interação e fim da demo |
+| [`src/Actors.cpp`](src/Actors.cpp) | Renderização dos personagens e do castelo |
+| [`src/Weapon.cpp`](src/Weapon.cpp) | Animações dos punhos e da espada e momento do impacto |
+| [`src/World.cpp`](src/World.cpp) | Terreno, trilha, árvores e suas colisões |
+| [`src/Sky.cpp`](src/Sky.cpp) e [`src/Atmosphere.cpp`](src/Atmosphere.cpp) | Céu, iluminação, névoa e partículas |
+| [`src/Hud.cpp`](src/Hud.cpp) | Barras, inventário, aviso de interação e tela final |
+| [`src/Texture.cpp`](src/Texture.cpp) e [`src/SpriteAtlas.cpp`](src/SpriteAtlas.cpp) | Carregamento de texturas e seleção dos quadros das animações |
+| [`include/`](include/) | Cabeçalhos e configurações |
+| [`assets/`](assets/) | Texturas do cenário e sprites dos personagens e das armas |
+| [`tests/`](tests/) | Testes de lógica e dos hooks de extensão |
+| [`third_party/`](third_party/) | Biblioteca de carregamento de imagens |
+
+Os parâmetros de câmera, movimento, atmosfera, castelo e chefe ficam em
+[`include/Config.hpp`](include/Config.hpp).
+
+## Testes
+
+Para executar os testes existentes com as assertions habilitadas, utilize
+uma compilação Debug:
 
 ```bash
 cmake -S . -B build-tests -DCMAKE_BUILD_TYPE=Debug
@@ -24,106 +136,8 @@ cmake --build build-tests --parallel
 ctest --test-dir build-tests --output-on-failure
 ```
 
-## Controles
-
-| Acao | Controle |
-|---|---|
-| Caminhar | WASD |
-| Olhar | Mouse |
-| Correr, consumindo stamina | Shift + WASD |
-| Socar / golpear com espada | Botao esquerdo |
-| Abrir a caixa do NPC e receber a espada | E (perto da caixa) |
-| Equipar espada (depois de abrir a caixa) | 2 |
-| Equipar punhos | 1 |
-| Reiniciar cena | R |
-| Sair | Esc |
-
-O jogador **comeca com os punhos**. A espada esta dentro da caixa deixada
-pelo NPC. Aproxime-se da caixa e pressione **E** para abrir: a espada entra
-no espaco **2** do inventario. Pressione **2** para equipa-la e **1** para
-voltar aos punhos. O espaco **3** permanece vazio. Os socos alternam entre
-esquerda e direita; o dano ocorre no quadro de impacto e consome stamina.
-
-## Mundo e personagens
-
-- **Goblin 1:** aproximadamente `(-2, -28)`.
-- **Goblin 2:** aproximadamente `(2, -39)`.
-- **Goblin 3:** aproximadamente `(-2, -48)`.
-- Cada goblin comeca em `Idle`, detecta o jogador a 6,5 unidades, persegue, ataca a 1,75 unidade e causa 10 de dano. Ao chegar a zero de vida, toca os nove quadros da morte uma unica vez e **permanece no ultimo quadro**; perde a barra de vida.
-- Uma barra simples de HP acompanha cada inimigo vivo na tela.
-- **NPC entregador:** aproximadamente `(7,-20)`, parado ao lado da trilha. A 6 unidades ele acena; a 2,5 unidades inicia a animacao de entrega, deixa o pacote e desaparece. A caixa permanece ate o jogador pressionar **E** a curta distancia e receber a espada.
-- **Castelo:** billboard ilustrativo posicionado ao fim da trilha, perto de `z=-71`. **A transicao para o interior ainda nao faz parte desta versao**.
-
-## Boss e fim da demo
-
-O boss guarda a frente do castelo, em `kBossX` e `kBossZ` de `Config.hpp`.
-Os goblins ficam distribuidos entre o NPC e a entrada do castelo. As posicoes
-iniciais dos inimigos sao relativas ao castelo.
-
-O boss usa os estados `Idle`, `Chase`, `Attack` e `Dead`, com 280 HP,
-deteccao a 8 unidades e 18 de dano por ataque. Os GIFs fornecidos foram
-convertidos em tres atlas de 3 por 3 quadros: `boss_idle.png`, `boss_move.png`
-e `boss_attack.png`, preservando os tempos de 160, 120 e 110 ms.
-
-Ao zerar a vida do boss, o jogo congela e mostra somente **DEMO** em uma
-tela preta. **R** reinicia a partida; **Esc** fecha a janela.
-
-## HUD
-
-- Duas barras simples no canto inferior esquerdo: vida em vermelho e stamina em verde.
-- Inimigos vivos mostram somente uma barra de vida, sem painel, nome ou nivel.
-- Sem orbes, molduras, slots, icones ou texturas de interface.
-- Inventario em texto: `1. PUNHOS`, `2. VAZIO`, `3. VAZIO`.
-- Ao abrir a caixa, o segundo espaco passa a mostrar `2. ESPADA`.
-- O equipamento ativo aparece destacado; perto da caixa aparece `E: ABRIR CAIXA`.
-
-## Organizacao do codigo
-
-| Arquivo | Responsabilidade |
-|---|---|
-| `src/Gameplay.cpp` | Estados da IA, dano, animacao de morte, NPC e pickups |
-| `src/Actors.cpp` | Carregamento e renderizacao de sprites com billboards no 3D |
-| `src/Weapon.cpp` | Viewmodel, idle de punhos e espada, socos alternados e timing de impacto |
-| `src/Hud.cpp` | Barras de vida/stamina, inventario textual e aviso da caixa |
-| `src/Scene.cpp` | Integracao de gameplay, renderizacao, barras dos inimigos e camera |
-| `src/World.cpp` | Terreno e floresta repetidos, trilha e colisao das arvores |
-| `src/Atmosphere.cpp` | Luz da lua, nevoa e particulas |
-| `src/Texture.cpp`, `src/SpriteAtlas.cpp` | Texturas, UVs e quadros |
-| `assets/sprites/` | Goblin, NPC, caixa, espada, castle, animacoes de punhos e espada |
-
-Para ajustar tamanhos/posicoes, use `Hud.cpp`, `Actors.cpp` e `Weapon.cpp`. Para ajustar deteccao, dano e distancias, use `Gameplay.cpp`.
-
-Os recursos de terreno, arvores e ceu do projeto original foram **intencionalmente mantidos**, pois fazem parte da trilha. O carregador GLB, a fonte antiga e as artes do HUD anterior foram removidos. A dependência `assimp` tambem foi removida do CMake.
-
-## Colisao e posicao do castelo
-
-O jogador e tratado como um ponto no plano X/Z. `World::collides` verifica
-retangulos de 1 por 1 unidade nos troncos das arvores. `GamePlay::collides`
-verifica inimigos vivos, NPC visivel, caixa no chao e castelo.
-`Scene::movePlayer` guarda X/Z, tenta mover e restaura as duas coordenadas
-se entrar em um retangulo. Corpos de goblins mortos nao bloqueiam a passagem;
-itens coletados e NPC desaparecido deixam de bloquear.
-
-Ajuste o castelo em `include/Config.hpp`: `kCastleX`, `kCastleY`, `kCastleZ`,
-`kCastleWidth` e `kCastleHeight`. A posicao X/Z e a largura tambem alimentam
-a colisao. A meia profundidade do obstaculo fica em `kCastleCollisionHalfDepth`.
-O castelo e um plano fixo: nao gira para acompanhar a camera.
-O terreno e as arvores se repetem em torno do jogador, sem limites de caminhada.
-As coordenadas das texturas permanecem presas ao mundo para o chao nao deslizar.
-A trilha termina na posicao Z do castelo.
-
-## Noite e atmosfera
-
-`Atmosphere` configura uma luz direcional da lua, iluminacao ambiente azulada,
-nevoa por distancia e 160 particulas suaves que se deslocam lentamente.
-O ceu e as barras da interface sao desenhados sem essa iluminacao e nevoa.
-Ajustes em `include/Config.hpp`: `kMoonAmbient`, `kMoonDiffuse`, `kFogDensity`,
-`kFogParticleCount` e `kFogParticleOpacity`. O terreno visivel e a floresta
-usam uma area limitada ao redor da camera, mantendo o custo estavel ao caminhar.
-
-## Verificacoes
-
-- Compilacao C++17 com OpenGL, GLEW e GLFW: OK.
-- Dois testes existentes aprovados em Debug: gameplay (incluindo boss e fim da demo) e substituição dos hooks.
-- Integridade dos 24 PNGs e referências às imagens no código: OK.
-- A janela, a renderização e a entrada por teclado/mouse podem ser conferidas com `./run.sh`; não foram executadas nesta revisão.
+O teste `gameplay` verifica interações, obtenção da espada, combate,
+colisões, reinicialização, chefe e encerramento da demo. O teste `weak_hooks`
+verifica a substituição dos hooks de extensão no Linux com GCC ou Clang.
+Os testes automatizados verificam a lógica; a apresentação visual e os
+controles podem ser conferidos executando o jogo.
