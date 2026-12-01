@@ -26,10 +26,16 @@ até o chefe diante do castelo.
 - Interface com barras de vida e stamina, vida dos inimigos e inventário
   textual: punhos no espaço 1, espada no espaço 2 e espaço 3 reservado.
 - Chefe com 280 pontos de vida protegendo a chegada ao castelo.
+- Morte do jogador ao zerar a vida, com tela de derrota e reinício da partida.
 
 Ao derrotar o chefe, a partida é encerrada em uma tela preta com **DEMO**.
 Pressione `R` para reiniciar ou `Esc` para sair. O castelo compõe o cenário;
 seu interior ainda não faz parte da demo.
+
+Se a vida do jogador chegar a zero, a partida para e aparece **VOCE MORREU**.
+Movimento, ataques, troca de equipamento e interações ficam bloqueados.
+Use `R` para recomeçar com vida e stamina completas e a cena restaurada,
+ou `Esc` para sair.
 
 ## Conceitos de Computação Gráfica aplicados
 
@@ -137,7 +143,9 @@ ctest --test-dir build-tests --output-on-failure
 ```
 
 O teste `gameplay` verifica interações, obtenção da espada, combate,
-colisões, reinicialização, chefe e encerramento da demo. O teste `weak_hooks`
-verifica a substituição dos hooks de extensão no Linux com GCC ou Clang.
+colisões, reinicialização, chefe e encerramento da demo. O teste `player_death`
+verifica dano fatal, bloqueio de ações após a morte e reinício completo.
+O teste `weak_hooks` verifica a substituição dos hooks de extensão no Linux
+com GCC ou Clang.
 Os testes automatizados verificam a lógica; a apresentação visual e os
 controles podem ser conferidos executando o jogo.

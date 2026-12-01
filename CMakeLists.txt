@@ -40,6 +40,10 @@ if(BUILD_TESTING)
     target_link_libraries(gameplay_tests PRIVATE ruins_game)
     add_test(NAME gameplay COMMAND gameplay_tests)
 
+    add_executable(player_death_tests tests/player_death.cpp)
+    target_link_libraries(player_death_tests PRIVATE ruins_game)
+    add_test(NAME player_death COMMAND player_death_tests)
+
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         add_executable(hooks_tests tests/hooks.cpp src/GameHooks.cpp)
         target_link_libraries(hooks_tests PRIVATE ruins_game)

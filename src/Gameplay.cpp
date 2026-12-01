@@ -41,6 +41,7 @@ void Enemy::takeDamage(float damage) {
 }
 
 void Enemy::update(float dt, Player &player) {
+  if (player.isDead()) return;
   if (state == EnemyState::Dead) {
     if (!deathFinished) {
       deathFinished = animation.advance(dt, .16F, 9, false);
@@ -127,10 +128,10 @@ void GamePlay::reset() {
 }
 
 void GamePlay::update(float dt, Player &player) {
-  if (finished()) return;
+  if (finished() || player.isDead()) return;
   boss.update(dt, player);
   for (Enemy &g : goblins) g.update(dt,player);
-  npc.update(dt,player.positionX(),player.positionZ());
+  if (!player.isDead()) npc.update(dt,player.positionX(),player.positionZ());
 }
 
 void GamePlay::applyMelee(float x, float z, float yawDegrees, bool sword) {

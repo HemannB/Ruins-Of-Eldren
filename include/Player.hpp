@@ -11,6 +11,7 @@ public:
   float positionX() const;
   float positionZ() const;
   int health() const;
+  bool isDead() const { return health_ <= 0; }
   int maximumHealth() const;
   float stamina() const;
   float maximumStamina() const;

@@ -55,6 +55,11 @@ void drawText(float x, float y, const std::string &text, float scale) {
   glEnd();
 }
 
+void drawCenteredText(int width, float y, const std::string &text, float scale) {
+  const float textWidth = (float(text.size()) * 6 - 1) * scale;
+  drawText((width - textWidth) * 0.5F, y, text, scale);
+}
+
 void drawRectangle(float x, float y, float width, float height) {
   glBegin(GL_QUADS);
   glVertex2f(x, y);
@@ -96,13 +101,22 @@ void Hud::render(int width, int height, const Player &player,
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-  if (gameplay.finished()) {
+  if (player.isDead() || gameplay.finished()) {
     glColor4f(0, 0, 0, 1);
     drawRectangle(0, 0, float(width), float(height));
-    const float textScale = std::min(width / 64.0F, height / 32.0F);
-    glColor3f(1, 1, 1);
-    drawText((width - 23 * textScale) * 0.5F,
-             (height - 7 * textScale) * 0.5F, "DEMO", textScale);
+    if (player.isDead()) {
+      const float titleScale = std::min(width / 80.0F, height / 40.0F);
+      const float hintScale = titleScale * 0.25F;
+      glColor3f(0.85F, 0.18F, 0.16F);
+      drawCenteredText(width, height * 0.55F, "VOCE MORREU", titleScale);
+      glColor3f(0.85F, 0.85F, 0.85F);
+      drawCenteredText(width, height * 0.40F, "R: REINICIAR", hintScale);
+      drawCenteredText(width, height * 0.33F, "ESC: SAIR", hintScale);
+    } else {
+      const float textScale = std::min(width / 64.0F, height / 32.0F);
+      glColor3f(1, 1, 1);
+      drawCenteredText(width, (height - 7 * textScale) * 0.5F, "DEMO", textScale);
+    }
   } else {
     drawBar(18, 38, barWidth, float(player.health()) / player.maximumHealth(),
             0.80F, 0.15F, 0.14F);

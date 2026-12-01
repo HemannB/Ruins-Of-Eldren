@@ -26,7 +26,7 @@ void Scene::reset() {
   sprinting_=false;
 }
 void Scene::movePlayer(float dx,float dz,float dt,bool sprint) {
-  if (gameplay_.finished()) return;
+  if (ended()) return;
   auto direction=camera_.movement(dx,dz);
   sprinting_=sprint && player_.stamina()>0 && (dx!=0 || dz!=0);
   const float mult=sprinting_?Config::kRunMultiplier:1.0F;
@@ -40,28 +40,31 @@ void Scene::movePlayer(float dx,float dz,float dt,bool sprint) {
   }
 }
 void Scene::rotateCamera(float dx,float dy) {
-  if (!gameplay_.finished()) camera_.rotate(dx,dy);
+  if (!ended()) camera_.rotate(dx,dy);
 }
 void Scene::startAttack() {
-  if (gameplay_.finished()) return;
+  if (ended()) return;
   if (weapon_.isAttacking()) return;
   if (!player_.spendStamina(weapon_.swordEquipped()?20.0F:12.0F)) return;
   weapon_.startAttack();
 }
 void Scene::equipSlot(int slot) {
-  if (gameplay_.finished()) return;
+  if (ended()) return;
   if (slot == 1) weapon_.equipSword(false);
   if (slot == 2 && gameplay_.hasSword) weapon_.equipSword(true);
 }
-void Scene::interact() {gameplay_.interact(player_.positionX(),player_.positionZ());}
+void Scene::interact() {
+  if (!ended()) gameplay_.interact(player_.positionX(),player_.positionZ());
+}
 void Scene::update(float dt) {
-  if (gameplay_.finished()) return;
+  if (ended()) return;
   atmosphere_.update(dt);
   weapon_.update(dt);
   if (weapon_.takeImpact())
     gameplay_.applyMelee(player_.positionX(),player_.positionZ(),camera_.yaw(),weapon_.swordEquipped());
-  if (gameplay_.finished()) return;
+  if (ended()) return;
   gameplay_.update(dt,player_);
+  if (ended()) return;
   player_.recoverStamina(dt,sprinting_);
   sprinting_=false;
 }
@@ -123,7 +126,7 @@ void Scene::drawEnemyHealthBars(int width, int height) const {
 }
 
 void Scene::render(int width,int height) const {
-  if (width<=0 || height<=0 || gameplay_.finished()) return;
+  if (width<=0 || height<=0 || ended()) return;
   const float x=player_.positionX(),z=player_.positionZ();
   camera_.apply(x,z,width,height);
   sky_.render(x,z);

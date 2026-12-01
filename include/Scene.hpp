@@ -23,6 +23,7 @@ public:
   const Player& player() const {return player_;}
   const GamePlay& gameplay() const {return gameplay_;}
   bool swordEquipped() const {return weapon_.swordEquipped();}
+  bool ended() const { return player_.isDead() || gameplay_.finished(); }
 private:
   void drawEnemyHealthBars(int width,int height) const;
   Player player_;
